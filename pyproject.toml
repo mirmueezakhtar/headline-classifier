@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "headline-classifier"
+version = "1.0.0"
+description = "Sort news headlines into World, Sports, Business or Science/Tech, in English, Urdu and Roman Urdu"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Mir Mueez Akhtar"}]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+train = ["scikit-learn>=1.3", "numpy>=1.24"]
+test = ["pytest>=7"]
+
+[project.scripts]
+headline-classifier = "headline_classifier.cli:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+headline_classifier = ["models/*.json.gz"]

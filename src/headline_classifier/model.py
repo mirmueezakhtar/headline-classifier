@@ -16,6 +16,7 @@ LABEL_NAMES = {
     "sports": "Sports",
     "business": "Business",
     "scitech": "Science/Tech",
+    "unknown": "Unknown",
 }
 
 
@@ -29,7 +30,7 @@ class Prediction:
 
     @property
     def confidence(self) -> float:
-        return self.probs[self.label]
+        return self.probs.get(self.label, 0.0)
 
     @property
     def name(self) -> str:
@@ -104,9 +105,9 @@ class Model:
         total = sum(exps)
         probs = {lbl: e / total for lbl, e in zip(self.labels, exps)}
         best = max(range(len(scores)), key=scores.__getitem__)
-        label = self.labels[best]
+        label = self.labels[best] if vec else "unknown"
         contributions: list[tuple[str, float]] = []
-        if explain:
+        if explain and vec:
             # how much each term pushed the winning class up
             contributions = sorted(
                 ((t, v * self.features[t][best + 1]) for t, v in vec.items()),
