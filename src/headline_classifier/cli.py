@@ -97,7 +97,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="examples:\n"
                "  headline-classifier \"State Bank cuts interest rate by 2 percent\"\n"
                "  headline-classifier -f headlines.txt --json\n"
-               "  headline-classifier --eval data/urdu_holdout.tsv",
+               "  headline-classifier --eval data/pk_holdout.tsv",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("headline", nargs="*", help="headline text (quote it)")
@@ -131,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             build_parser().print_usage(sys.stderr)
             print("headline-classifier: give a headline, -f FILE, or pipe text in", file=sys.stderr)
+            return 2
+
+        if not texts:
+            print("headline-classifier: no headlines in the input", file=sys.stderr)
             return 2
 
         for text in texts:

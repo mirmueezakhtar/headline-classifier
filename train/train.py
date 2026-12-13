@@ -6,8 +6,8 @@ only the standard library. scikit-learn and numpy are needed here only.
 Data:
   data/ag_news/train.csv, test.csv   AG News (Zhang, Zhao and LeCun 2015).
                                      Download with: python train/train.py --download
-  data/urdu_headlines.tsv            hand-written Urdu and Roman Urdu headlines
-  data/urdu_holdout.tsv              hand-written, never used for training
+  data/pk_headlines.tsv            hand-written Pakistani headlines in English, Urdu and Roman Urdu
+  data/pk_holdout.tsv              hand-written, never used for training
 
 Usage:
   python train/train.py --download
@@ -93,7 +93,7 @@ def tokenize(text: str) -> list[str]:
 
 def train():
     ag_x, ag_y = load_ag("train")
-    ur_x, ur_y, _ = load_tsv(ROOT / "data" / "urdu_headlines.tsv")
+    ur_x, ur_y, _ = load_tsv(ROOT / "data" / "pk_headlines.tsv")
 
     # Vocabulary: the most frequent AG News terms plus every term of the Urdu
     # set. Without the second part a 30k cap would drop all Urdu words.
@@ -162,7 +162,7 @@ def main() -> int:
 
     fresh = Model(model)
     te_x, te_y = load_ag("test")
-    ho_x, ho_y, ho_s = load_tsv(ROOT / "data" / "urdu_holdout.tsv")
+    ho_x, ho_y, ho_s = load_tsv(ROOT / "data" / "pk_holdout.tsv")
 
     if args.check:
         committed = Model.load(MODEL_PATH)
@@ -172,8 +172,8 @@ def main() -> int:
         return 1 if flips > len(sample) // 50 else 0
 
     evaluate(lambda t: fresh.predict(t).label, "AG News test", te_x, te_y)
-    evaluate(lambda t: fresh.predict(t).label, "Urdu + Roman Urdu holdout", ho_x, ho_y)
-    for script in ("ur", "ru"):
+    evaluate(lambda t: fresh.predict(t).label, "Pakistani holdout (en + ur + ru)", ho_x, ho_y)
+    for script in ("en", "ur", "ru"):
         xs = [x for x, s in zip(ho_x, ho_s) if s == script]
         ys = [y for y, s in zip(ho_y, ho_s) if s == script]
         acc = sum(fresh.predict(x).label == y for x, y in zip(xs, ys)) / len(ys)
