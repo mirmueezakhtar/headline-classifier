@@ -9,5 +9,6 @@ First release.
 - Model exported to 455 KB gzipped JSON, prediction with the standard library only
 - Urdu normalisation: Arabic letter forms folded into Urdu ones, harakat removed
 - CLI: single headline, file or stdin, `--probs`, `--explain`, `--json`, `--eval` on labelled TSV/CSV
+- JSON HTTP API with `--serve` (GET and POST /classify, /health), standard library only
 - `Unknown` when no word in the headline is known
-- 29 tests, CI on Linux and Windows, retrain check in CI
+- 40 tests, CI on Linux and Windows, retrain check in CI

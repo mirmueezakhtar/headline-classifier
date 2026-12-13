@@ -76,6 +76,23 @@ wrong (3):
   Science/Tech -> Business (41%): Starlink ko Pakistan mein license mil gaya
 ```
 
+### HTTP API
+
+`--serve` starts a small JSON API on the standard library's `http.server` (default `127.0.0.1:8000`, change with `--host` and `--port`):
+
+```
+$ headline-classifier --serve --port 8765
+serving on http://127.0.0.1:8765  (POST /classify, GET /classify?q=, GET /health)
+
+$ curl "localhost:8765/classify?q=PSL+final+tickets+sold+out"
+{"text": "PSL final tickets sold out", "label": "sports", "confidence": 0.9413, "probs": {"world": 0.0086, "sports": 0.9413, "business": 0.0245, "scitech": 0.0256}, "known_terms": 5}
+
+$ curl -X POST localhost:8765/classify -d '{"texts": ["Rupee falls to record low", "NASA delays Artemis launch"]}'
+{"results": [{"text": "Rupee falls to record low", "label": "business", "confidence": 0.7763, ...}, {"text": "NASA delays Artemis launch", "label": "scitech", "confidence": 0.9987, ...}]}
+```
+
+`POST /classify` takes `{"text": "..."}` or `{"texts": [...]}` (up to 1000), plus `"explain": N` for top words. `GET /health` returns the version and labels. Bad input gets a 400 with an `error` message. There is no authentication, so keep it on localhost or behind your own proxy.
+
 ### From Python
 
 ```python
@@ -141,6 +158,7 @@ src/headline_classifier/
   text.py        normalisation: HTML entities, "(Reuters)" tags, Arabic vs Urdu letter forms, harakat
   model.py       loads the JSON model, TF-IDF + softmax in plain Python, explanations
   cli.py         command line
+  server.py      JSON HTTP API (http.server)
   models/headlines.json.gz
 train/train.py   training and export (scikit-learn)
 data/            hand-written Pakistani headlines and holdout
@@ -154,7 +172,7 @@ pip install -e ".[test]"
 pytest
 ```
 
-29 tests: text normalisation (Arabic kaf and yeh folded into the Urdu letters, harakat removed, wire tags stripped), obvious headlines in all three scripts, probabilities, the l2-normalised vector, explanations, unknown input, model loading from a path, the CLI modes, and the holdout accuracy floor. CI runs them on Linux and Windows with Python 3.10 and 3.13, plus the retrain check.
+40 tests: text normalisation (Arabic kaf and yeh folded into the Urdu letters, harakat removed, wire tags stripped), obvious headlines in all three scripts, probabilities, the l2-normalised vector, explanations, unknown input, model loading from a path, the CLI modes, the HTTP API (good and bad requests, Urdu round trip), and the holdout accuracy floor. CI runs them on Linux and Windows with Python 3.10 and 3.13, plus the retrain check.
 
 ## Things I want to add
 

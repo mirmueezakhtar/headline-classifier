@@ -97,7 +97,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="examples:\n"
                "  headline-classifier \"State Bank cuts interest rate by 2 percent\"\n"
                "  headline-classifier -f headlines.txt --json\n"
-               "  headline-classifier --eval data/pk_holdout.tsv",
+               "  headline-classifier --eval data/pk_holdout.tsv\n"
+               "  headline-classifier --serve --port 8000",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("headline", nargs="*", help="headline text (quote it)")
@@ -110,6 +111,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--json", action="store_true", help="JSON output (JSON lines for many)")
     ap.add_argument("--eval", metavar="FILE",
                     help="score a labelled TSV/CSV with 'text' and 'label' columns")
+    ap.add_argument("--serve", action="store_true", help="run the JSON HTTP API")
+    ap.add_argument("--host", default="127.0.0.1", help="address for --serve (default 127.0.0.1)")
+    ap.add_argument("--port", type=int, default=8000, help="port for --serve (default 8000)")
     ap.add_argument("--model", help="use another exported model file")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return ap
@@ -119,6 +123,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         model = Model.load(args.model)
+        if args.serve:
+            from .server import serve
+            serve(model, args.host, args.port)
+            return 0
         if args.eval:
             return cmd_eval(model, args.eval, args.json)
 
